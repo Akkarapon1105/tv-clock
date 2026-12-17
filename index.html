@@ -92,6 +92,12 @@ main {
 .vtab { position: fixed; z-index: 10; right: 0; top: 50%; display: flex; align-items: center; gap: 10px; padding: 16px 16px 16px 6px; font: inherit; font-size: 16px; color: var(--gold); background: var(--panel); border: 1px solid var(--gold); border-right: 0; border-radius: 14px 0 0 14px; cursor: pointer; opacity: .35; transform: translate(calc(100% - 22px), -50%); transition: transform .25s, opacity .25s; }
 .vtab:hover, .vtab:focus-visible { opacity: 1; transform: translate(0, -50%); }
 .vtab:focus-visible { outline: 3px solid var(--fg); outline-offset: -5px; }
+.vtab.idle:not(:focus-visible) { opacity: 0; pointer-events: none; transform: translate(100%, -50%); }
+.vstage { animation: fadein .8s ease-out; transition: opacity 1.2s ease-in-out; }
+.vstage.leaving { opacity: 0; pointer-events: none; }
+.vstage.leaving .vclock { animation: grow 1.2s ease-in-out forwards; }
+@keyframes fadein { from { opacity: 0; } }
+@keyframes grow { to { transform: translate(-35vw, 35vh) scale(2.8); } }
 </style>
 </head><body>
 
@@ -274,10 +280,11 @@ main {
 </script>
 
 
-<button type="button" class="vtab" id="vopen" aria-label="จัดการวิดีโอ"><span>◀</span>วิดีโอ</button>
+<button type="button" class="vtab idle" id="vopen" aria-label="จัดการวิดีโอ"><span>◀</span>วิดีโอ</button>
 
 <div class="vstage" id="vstage" hidden>
   <video id="video" playsinline></video>
+  <div id="vhint" hidden style="position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);white-space:nowrap;padding:10px 24px;border-radius:99px;background:rgba(0,0,0,.75);color:#fff;font-size:min(4vw,4vh)">🔇 แตะจอเพื่อเปิดเสียง</div>
   <div class="vclock" id="vclock">00:00</div>
   <button type="button" class="vbtn vback" id="vback">กลับหน้านาฬิกา</button>
 </div>
@@ -328,23 +335,29 @@ main {
     clearTimeout(timer);
     if (!list.length) { msg("ยังไม่มีวิดีโอ เลือกไฟล์ก่อน"); return; }
     var v = list[next++ % list.length], mine = ++seq;
-    panel.hidden = true; stage.hidden = false;
+    panel.hidden = true; stage.classList.remove("leaving"); stage.hidden = false;
     url = v.url || URL.createObjectURL(v.file);
-    video.src = url; video.muted = false;
+    video.src = url; video.muted = false; $("vhint").hidden = true;
     var p = video.play();
     if (p) p.catch(function () {
       if (mine !== seq) return;
-      video.muted = true;
+      video.muted = true; $("vhint").hidden = false;
       var q = video.play();
       if (q) q.catch(function () { if (mine === seq) stop(); });
     });
   }
   function stop() {
-    seq++;
-    video.pause(); video.removeAttribute("src"); video.load();
-    if (url) { URL.revokeObjectURL(url); url = ""; }
-    stage.hidden = true;
-    schedule();
+    if (stage.hidden || stage.classList.contains("leaving")) return;
+    var mine = ++seq;
+    video.pause(); $("vhint").hidden = true;
+    stage.classList.add("leaving");
+    setTimeout(function () {
+      if (mine !== seq) return;
+      video.removeAttribute("src"); video.load();
+      if (url) { URL.revokeObjectURL(url); url = ""; }
+      stage.hidden = true; stage.classList.remove("leaving");
+      schedule();
+    }, 1200);
   }
   video.addEventListener("ended", stop);
   video.addEventListener("error", function () {
@@ -358,6 +371,22 @@ main {
   }, 500);
 
   function stopClick(e) { e.stopPropagation(); }
+  /* Show the side tab only while someone is using the screen; hide after 5 seconds. */
+  var idleTimer = null;
+  function wake() {
+    var tab = $("vopen");
+    tab.classList.remove("idle");
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { tab.classList.add("idle"); tab.blur(); }, 5000);
+  }
+  ["mousemove", "mousedown", "touchstart", "keydown"].forEach(function (n) { document.addEventListener(n, wake); });
+  stage.addEventListener("click", function (e) {
+    if (!video.muted) return;
+    e.stopPropagation();
+    video.muted = false; $("vhint").hidden = true;
+    var p = video.play();
+    if (p) p.catch(function () {});
+  });
   panel.addEventListener("click", stopClick);
   $("vopen").onclick = function (e) { e.stopPropagation(); panel.hidden = false; msg(""); clearTimeout(timer); };
   $("vclose").onclick = function () { panel.hidden = true; schedule(); };
