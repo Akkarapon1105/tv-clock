@@ -72,6 +72,26 @@ main {
 .wx button { font: inherit; color: var(--gold); background: none; border: 1px solid var(--gold); border-radius: 12px; padding: 0.3em 0.9em; cursor: pointer; }
 .wx button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Video break */
+.vbtn { font: inherit; font-size: min(2.4vw, 2.4vh); color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.6vh 1.8vmin; cursor: pointer; }
+.vbtn:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.vpanel { position: fixed; z-index: 30; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, 92vw); max-height: 86vh; overflow: auto; box-sizing: border-box; padding: 20px; background: var(--panel); border: 1px solid var(--gold); border-radius: 20px; font-size: 16px; }
+.vpanel h2 { margin: 0 0 12px; color: var(--gold); font-weight: 500; font-size: 22px; }
+.vpanel ul { list-style: none; padding: 0; }
+.vpanel li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.vpanel input[type=number] { width: 5em; font: inherit; }
+.vpanel .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.vpanel .vbtn { font-size: 16px; color: var(--gold); border-color: var(--gold); }
+.vstage { position: fixed; inset: 0; z-index: 20; background: #000; }
+.vstage video { width: 100%; height: 100%; object-fit: contain; }
+.vclock { position: absolute; top: 3vh; right: 3vw; font-family: var(--font-num); font-weight: 600; font-size: min(9vw, 9vh); line-height: 1; color: var(--fg); background: rgba(10,21,17,.82); border: 1px solid var(--gold); border-radius: 18px; padding: 1.2vh 2.4vmin; transform-origin: top right; animation: shrink .8s ease-out; }
+@keyframes shrink { from { transform: translate(-35vw, 35vh) scale(2.8); } to { transform: none; } }
+.vback { position: absolute; top: 3vh; left: 3vw; opacity: .45; }
+.vpanel[hidden], .vstage[hidden] { display: none; }
+.vtab { position: fixed; z-index: 10; right: 0; top: 50%; display: flex; align-items: center; gap: 10px; padding: 16px 16px 16px 6px; font: inherit; font-size: 16px; color: var(--gold); background: var(--panel); border: 1px solid var(--gold); border-right: 0; border-radius: 14px 0 0 14px; cursor: pointer; opacity: .35; transform: translate(calc(100% - 22px), -50%); transition: transform .25s, opacity .25s; }
+.vtab:hover, .vtab:focus-visible { opacity: 1; transform: translate(0, -50%); }
+.vtab:focus-visible { outline: 3px solid var(--fg); outline-offset: -5px; }
 </style>
 </head><body>
 
@@ -250,6 +270,130 @@ main {
       }
     } catch (e) {}
   });
+})();
+</script>
+
+
+<button type="button" class="vtab" id="vopen" aria-label="จัดการวิดีโอ"><span>◀</span>วิดีโอ</button>
+
+<div class="vstage" id="vstage" hidden>
+  <video id="video" playsinline></video>
+  <div class="vclock" id="vclock">00:00</div>
+  <button type="button" class="vbtn vback" id="vback">กลับหน้านาฬิกา</button>
+</div>
+
+<div class="vpanel" id="vpanel" hidden>
+  <h2>วิดีโอที่จะแสดง</h2>
+  <input type="file" id="vfile" accept="video/*" multiple>
+  <ul id="vlist"></ul>
+  <label>แสดงนาฬิกา <input type="number" id="vmin" min="1" max="240" value="5"> นาที แล้วเล่นวิดีโอ</label>
+  <div class="row">
+    <button type="button" class="vbtn" id="vplay">เล่นตอนนี้</button>
+    <button type="button" class="vbtn" id="vclose">ปิด</button>
+  </div>
+  <p id="vmsg" role="status"></p>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $("vstage"), video = $("video"), panel = $("vpanel"), list = [], db = null, next = 0, timer = null, url = "", seq = 0;
+  var mins = 5;
+  try { mins = +localStorage.getItem("videoEvery") || 5; } catch (e) {}
+  $("vmin").value = mins;
+
+  function msg(t) { $("vmsg").textContent = t; }
+  function store(mode) { return db.transaction("videos", mode).objectStore("videos"); }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (stage.hidden && panel.hidden && list.length) timer = setTimeout(play, mins * 60000);
+  }
+  function render() {
+    var ul = $("vlist"); ul.textContent = "";
+    list.forEach(function (v, i) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      li.textContent = v.name;
+      b.type = "button"; b.className = "vbtn"; b.textContent = "ลบ";
+      b.onclick = function () {
+        list.splice(i, 1);
+        if (db && v.id != null) store("readwrite")["delete"](v.id);
+        render();
+      };
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  function play() {
+    clearTimeout(timer);
+    if (!list.length) { msg("ยังไม่มีวิดีโอ เลือกไฟล์ก่อน"); return; }
+    var v = list[next++ % list.length], mine = ++seq;
+    panel.hidden = true; stage.hidden = false;
+    url = URL.createObjectURL(v.file);
+    video.src = url; video.muted = false;
+    var p = video.play();
+    if (p) p.catch(function () {
+      if (mine !== seq) return;
+      video.muted = true;
+      var q = video.play();
+      if (q) q.catch(function () { if (mine === seq) stop(); });
+    });
+  }
+  function stop() {
+    seq++;
+    video.pause(); video.removeAttribute("src"); video.load();
+    if (url) { URL.revokeObjectURL(url); url = ""; }
+    stage.hidden = true;
+    schedule();
+  }
+  video.addEventListener("ended", stop);
+  video.addEventListener("error", function () {
+    if (stage.hidden) return;
+    stop(); msg("เล่นไฟล์วิดีโอไม่ได้ แนะนำให้ใช้ไฟล์ MP4 (H.264)");
+  });
+
+  setInterval(function () {
+    var n = new Date();
+    $("vclock").textContent = ("0" + n.getHours()).slice(-2) + ":" + ("0" + n.getMinutes()).slice(-2);
+  }, 500);
+
+  function stopClick(e) { e.stopPropagation(); }
+  panel.addEventListener("click", stopClick);
+  $("vopen").onclick = function (e) { e.stopPropagation(); panel.hidden = false; msg(""); clearTimeout(timer); };
+  $("vclose").onclick = function () { panel.hidden = true; schedule(); };
+  $("vplay").onclick = play;
+  $("vback").onclick = function (e) { e.stopPropagation(); stop(); };
+  $("vmin").onchange = function () {
+    mins = Math.min(240, Math.max(1, +this.value || 5)); this.value = mins;
+    try { localStorage.setItem("videoEvery", mins); } catch (e) {}
+  };
+  $("vfile").onchange = function () {
+    Array.prototype.forEach.call(this.files, function (f) {
+      var item = { name: f.name, file: f };
+      list.push(item);
+      if (!db) { msg("บันทึกถาวรไม่ได้ ถ้ารีเฟรชต้องเลือกไฟล์ใหม่"); return; }
+      try {
+        var t = db.transaction("videos", "readwrite");
+        var r = t.objectStore("videos").add({ name: f.name, file: f });
+        r.onsuccess = function () { item.id = r.result; };
+        t.oncomplete = function () { msg("บันทึกวิดีโอแล้ว"); };
+        t.onabort = function () { msg("พื้นที่เก็บไม่พอ ไฟล์นี้จะหายเมื่อรีเฟรช"); };
+      } catch (e) { msg("บันทึกถาวรไม่ได้ ถ้ารีเฟรชต้องเลือกไฟล์ใหม่"); }
+    });
+    this.value = "";
+    render();
+  };
+
+  try {
+    var open = indexedDB.open("tvclock", 1);
+    open.onupgradeneeded = function () { open.result.createObjectStore("videos", { keyPath: "id", autoIncrement: true }); };
+    open.onsuccess = function () {
+      db = open.result;
+      store("readonly").getAll().onsuccess = function (e) {
+        list = e.target.result.concat(list);
+        render(); schedule();
+      };
+    };
+  } catch (e) {}
 })();
 </script>
 
