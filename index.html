@@ -30,46 +30,47 @@ body {
 main {
   height: 100%;
   box-sizing: border-box;
-  padding-block: 1.8vh;
+  padding-block: 2vh 2.6vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 1.5vh;
   min-width: 0;
 }
-.top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 3vmin; flex-wrap: wrap; min-width: 0; }
+.top { width: 100%; padding-bottom: 1.4vh; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 3vmin; flex-wrap: wrap; min-width: 0; }
 .brand { display: flex; align-items: center; gap: 2.2vmin; min-width: 0; }
-.brand img { height: min(11vh, 12vw); width: auto; aspect-ratio: 1; border-radius: 50%; background: #fff; padding: 0.6vh; box-sizing: border-box; flex: none; }
+.brand img { height: min(10vh, 11vw); width: auto; aspect-ratio: 1; border-radius: 50%; background: #fff; padding: 0.6vh; box-sizing: border-box; flex: none; }
 .brand .th { font-size: min(5.2vw, 5.6vh); font-weight: 500; color: var(--gold); line-height: 1.1; }
 .brand .en { font-family: var(--font-num); font-size: min(2.2vw, 2.6vh); letter-spacing: 0.28em; color: var(--muted); margin-top: 0.6vh; }
 .greet { font-size: min(4vw, 4.6vh); font-weight: 300; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 1vh 2.4vmin; white-space: nowrap; }
-.center { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; min-width: 0; }
+.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh; min-width: 0; }
+.tb { display: flex; flex-direction: column; align-items: stretch; gap: 1.6vh; }
 .time { display: flex; align-items: baseline; justify-content: center; font-family: var(--font-num); font-weight: 600; line-height: 1; white-space: nowrap; }
-.main-time { font-size: min(24vw, 29vh); }
-.sec { font-size: min(9.5vw, 11.5vh); color: var(--gold); margin-left: 0.22em; }
+.main-time { font-size: min(28vw, 36vh); }
+.sec { font-size: min(10.5vw, 13.5vh); color: var(--gold); margin-left: 0.22em; }
 .d { display: inline-block; width: 0.62em; text-align: center; }
 .colon { display: inline-block; width: 0.3em; text-align: center; transform: translateY(-0.06em); color: var(--green); }
 .colon.off { opacity: 0.25; }
-.bar { width: min(74vw, 110vh); height: 0.9vh; min-height: 5px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar { width: 100%; height: 0.9vh; min-height: 5px; background: var(--line); border-radius: 99px; overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), var(--gold)); border-radius: 99px; }
-.weekday { font-size: min(7.5vw, 8.5vh); font-weight: 500; line-height: 1.1; text-align: center; }
+.weekday { font-size: min(7vw, 7.4vh); font-weight: 500; line-height: 1.1; text-align: center; }
 .weekday .em { font-size: 0.8em; margin-right: 0.25em; }
-.date { font-size: min(4.6vw, 5.4vh); font-weight: 300; color: var(--muted); line-height: 1.2; text-align: center; }
+.date { font-size: min(4.4vw, 4.8vh); font-weight: 300; color: var(--muted); line-height: 1.2; text-align: center; }
 .date b { color: var(--fg); font-weight: 400; }
-.wx { width: min(100%, 150vh); box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1vh 3vmin; padding: 1.6vh 3vmin; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; font-size: min(2.6vw, 3.8vh); line-height: 1.2; min-width: 0; }
+.wx { width: min(100%, 94vw); margin-top: 0.5vh; box-sizing: border-box; display: flex; align-items: center; justify-content: space-evenly; flex-wrap: nowrap; gap: 1vh 3vmin; padding: 1.6vh 3vmin; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; font-size: min(2.1vw, 3vh); line-height: 1.2; min-width: 0; }
 .wx[hidden] { display: none; }
 .wx .icon { font-size: 2.6em; line-height: 1; }
 .wx .temp { font-family: var(--font-num); font-weight: 600; font-size: 2em; color: var(--gold); line-height: 1; }
 .wx .cond { font-weight: 400; }
 .wx .place { color: var(--muted); font-weight: 300; font-size: 0.62em; display: block; margin-top: 0.3vh; }
-.wx .chips { display: flex; flex-wrap: wrap; gap: 0.8vh 2vmin; justify-content: center; min-width: 0; }
+.wx .now { display: flex; align-items: center; gap: 2vmin; flex: none; }
+.wx .who { padding-right: 3vmin; border-right: 1px solid var(--line); }
+.wx .chips { flex: 1; display: flex; flex-wrap: wrap; gap: 0.8vh 2vmin; justify-content: center; min-width: 0; }
 .wx .chip { color: var(--fg); font-weight: 300; background: #0d1b15; border: 1px solid var(--line); border-radius: 999px; padding: 0.5vh 1.6vmin; font-size: 0.8em; white-space: nowrap; }
 .wx .meta { color: var(--muted); font-weight: 300; font-size: 0.75em; }
 .wx button { font: inherit; color: var(--gold); background: none; border: 1px solid var(--gold); border-radius: 12px; padding: 0.3em 0.9em; cursor: pointer; }
 .wx button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
-.hint { position: fixed; bottom: calc(0.8vh + env(safe-area-inset-bottom, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); font-size: 14px; color: var(--muted); opacity: 0; transition: opacity .4s; }
-body:hover .hint { opacity: .7; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head><body>
@@ -87,18 +88,19 @@ body:hover .hint { opacity: .7; }
   </header>
 
   <section class="center">
+    <div class="tb">
     <div class="time" role="timer">
       <span class="main-time"><span class="d" id="h1">1</span><span class="d" id="h2">2</span><span class="colon" id="c1">:</span><span class="d" id="m1">3</span><span class="d" id="m2">4</span></span>
       <span class="sec"><span class="d" id="s1">5</span><span class="d" id="s2">6</span></span>
     </div>
     <div class="bar"><i id="bar"></i></div>
+    </div>
     <div class="weekday" id="weekday">วันพฤหัสบดี</div>
     <div class="date" id="date"></div>
   </section>
 
   <div class="wx" id="wx" hidden></div>
 </main>
-<div class="hint">คลิกเพื่อเปิดเต็มจอ</div>
 
 <script>
 (function () {
@@ -169,8 +171,9 @@ body:hover .hint { opacity: .7; }
     wxEl.hidden = false;
     wxEl.textContent = "";
     if (wxData) {
-      el("span", "icon", wxIcon(wxData.cond));
-      var who = el("div", "");
+      var now = el("div", "now");
+      el("span", "icon", wxIcon(wxData.cond), now);
+      var who = el("div", "who", null, now);
       el("span", "temp", Math.round(wxData.temp) + "°C", who);
       var cd = el("div", "cond", wxData.cond || "", who);
       el("span", "place", "📍 " + CITY_SHORT + (wxTime ? "  ·  อัปเดต " + wxTime : ""), cd);
@@ -188,9 +191,9 @@ body:hover .hint { opacity: .7; }
     }
   }
 
-  var CITY_SHORT = "ราชบุรี";
+  var CITY_SHORT = "ปทุมธานี";
   /* Weather from Open-Meteo, refreshed every 15 minutes. Change LAT and LON to move it. */
-  var LAT = 13.5283, LON = 99.8134;
+  var LAT = 14.0208, LON = 100.5250;
   function wxName(c) {
     if (c === 0) return "ท้องฟ้าแจ่มใส";
     if (c === 1) return "ท้องฟ้าโปร่ง";
