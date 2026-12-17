@@ -320,7 +320,8 @@ main {
         if (db && v.id != null) store("readwrite")["delete"](v.id);
         render();
       };
-      li.appendChild(b); ul.appendChild(li);
+      if (!v.url) li.appendChild(b);
+      ul.appendChild(li);
     });
   }
   function play() {
@@ -328,7 +329,7 @@ main {
     if (!list.length) { msg("ยังไม่มีวิดีโอ เลือกไฟล์ก่อน"); return; }
     var v = list[next++ % list.length], mine = ++seq;
     panel.hidden = true; stage.hidden = false;
-    url = URL.createObjectURL(v.file);
+    url = v.url || URL.createObjectURL(v.file);
     video.src = url; video.muted = false;
     var p = video.play();
     if (p) p.catch(function () {
@@ -382,6 +383,23 @@ main {
     this.value = "";
     render();
   };
+
+  /* Videos listed in videos.json (same folder as this page). Checked every 2 minutes. */
+  function loadRemote() {
+    fetch("videos.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
+      .then(function (names) {
+        var wasEmpty = !list.length;
+        list = list.filter(function (v) { return !v.url; }).concat(names.map(function (n) {
+          return { name: n, url: "videos/" + encodeURIComponent(n) };
+        }));
+        render();
+        if (wasEmpty || !list.length) schedule();
+      })
+      .catch(function () {});
+  }
+  loadRemote();
+  setInterval(loadRemote, 2 * 60 * 1000);
 
   try {
     var open = indexedDB.open("tvclock", 1);
