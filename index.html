@@ -391,7 +391,7 @@ main {
       .then(function (names) {
         var wasEmpty = !list.length;
         list = list.filter(function (v) { return !v.url; }).concat(names.map(function (n) {
-          return { name: n, url: "videos/" + encodeURIComponent(n) };
+          return { name: n, url: "Videos/" + encodeURIComponent(n) };
         }));
         render();
         if (wasEmpty || !list.length) schedule();
