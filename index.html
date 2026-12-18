@@ -98,6 +98,9 @@ main {
 .vstage.leaving .vclock { animation: grow 1.2s ease-in-out forwards; }
 @keyframes fadein { from { opacity: 0; } }
 @keyframes grow { to { transform: translate(-35vw, 35vh) scale(2.8); } }
+.wx .credit { flex: none; padding-left: 3vmin; border-left: 1px solid var(--line); text-align: center; line-height: 1.25; }
+.wx .credit .by { display: block; color: var(--muted); font-weight: 300; font-size: 0.62em; letter-spacing: .04em; }
+.wx .credit .team { display: block; color: var(--gold); font-weight: 400; font-size: 0.9em; margin-top: 0.3vh; }
 </style>
 </head><body>
 
@@ -211,6 +214,9 @@ main {
     } else if (msg) {
       el("span", "meta", msg);
     }
+    var credit = el("div", "credit");
+    el("span", "by", "พัฒนาโดย", credit);
+    el("span", "team", "กลุ่มงานสุขภาพดิจิทัล", credit);
     if (withButton) {
       var b = el("button", "", "โหลดสภาพอากาศ");
       b.addEventListener("click", function (e) { e.stopPropagation(); loadWeather(); });
