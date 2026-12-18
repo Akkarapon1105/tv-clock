@@ -337,13 +337,29 @@ main {
       ul.appendChild(li);
     });
   }
+  /* Loudness: volume is 100%, plus an extra boost through Web Audio (1 = none, 2 = twice as loud).
+     The boost is only hooked up when the browser lets audio start by itself, so it can never make the video silent. */
+  var VOLUME_BOOST = 2, hooked = false, actx = null;
+  function boost() {
+    if (hooked || VOLUME_BOOST <= 1) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state !== "running") { actx.resume(); return; }
+      var g = actx.createGain(), c = actx.createDynamicsCompressor();
+      g.gain.value = VOLUME_BOOST;
+      actx.createMediaElementSource(video).connect(g); g.connect(c); c.connect(actx.destination);
+      hooked = true;
+    } catch (e) {}
+  }
   function play() {
     clearTimeout(timer);
     if (!list.length) { msg("ยังไม่มีวิดีโอ เลือกไฟล์ก่อน"); return; }
     var v = list[next++ % list.length], mine = ++seq;
     panel.hidden = true; stage.classList.remove("leaving"); stage.hidden = false;
     url = v.url || URL.createObjectURL(v.file);
-    video.src = url; video.muted = false; $("vhint").hidden = true;
+    video.src = url; video.muted = false; video.volume = 1; boost(); $("vhint").hidden = true;
     var p = video.play();
     if (p) p.catch(function () {
       if (mine !== seq) return;
